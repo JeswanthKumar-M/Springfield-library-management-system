@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librarian Dashboard - LibraryFlow</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-book-open"></i>
+                <span>LibraryFlow</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-link" data-section="books">
+                    <i class="fas fa-books"></i>
+                    <span>Books</span>
+                </a>
+                <a href="#" class="nav-link" data-section="borrowings">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Borrowings</span>
+                </a>
+                <a href="#" class="nav-link" data-section="members">
+                    <i class="fas fa-users"></i>
+                    <span>Members</span>
+                </a>
+                <a href="#" class="nav-link" data-section="reports">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+            </nav>
+            
+            <div class="nav-user">
+                <div class="user-info">
+                    <span class="user-name" id="user-name">Loading...</span>
+                    <span class="user-role">Librarian</span>
+                </div>
+                <div class="user-menu">
+                    <button class="btn btn-outline btn-sm" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="content-section active">
+            <div class="section-header">
+                <h1>Librarian Dashboard</h1>
+                <p>Manage library operations and monitor activities</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--primary-color);">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="total-books">0</div>
+                        <div class="stat-label">Total Books</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--info-color);">
+                        <i class="fas fa-book-reader"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="active-borrowings">0</div>
+                        <div class="stat-label">Active Borrowings</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--warning-color);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="overdue-books">0</div>
+                        <div class="stat-label">Overdue Books</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--success-color);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="active-members">0</div>
+                        <div class="stat-label">Active Members</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="showAddBookModal()">
+                                <i class="fas fa-plus"></i>
+                                Add New Book
+                            </button>
+                            <button class="btn btn-secondary" onclick="showSection('borrowings')">
+                                <i class="fas fa-exchange-alt"></i>
+                                Process Borrowing
+                            </button>
+                            <button class="btn btn-success" onclick="showSection('borrowings')">
+                                <i class="fas fa-undo"></i>
+                                Process Return
+                            </button>
+                            <button class="btn btn-info" onclick="showSection('reports')">
+                                <i class="fas fa-download"></i>
+                                Export Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Borrowings</h3>
+                        <a href="#" class="card-action" onclick="showSection('borrowings')">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div id="recent-borrowings" class="activity-list">
+                            <!-- Recent borrowings will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Overdue Items</h3>
+                        <a href="#" class="card-action" onclick="showSection('borrowings')">View All</a>
+                    </div>
+                    <div class="card-body">
+                        <div id="overdue-items" class="activity-list">
+                            <!-- Overdue items will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Books Section -->
+        <section id="books-section" class="content-section">
+            <div class="section-header">
+                <h1>Book Management</h1>
+                <p>Add, edit, and manage the library collection</p>
+                <button class="btn btn-primary" onclick="showAddBookModal()">
+                    <i class="fas fa-plus"></i>
+                    Add New Book
+                </button>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="search-filters">
+                <div class="search-row">
+                    <div class="search-input">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="books-search" placeholder="Search books by title, author, or ISBN...">
+                    </div>
+                    <select id="books-genre-filter">
+                        <option value="">All Genres</option>
+                    </select>
+                    <select id="books-availability-filter">
+                        <option value="">All Books</option>
+                        <option value="available">Available Only</option>
+                        <option value="borrowed">Borrowed Only</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="searchBooks()">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </button>
+                </div>
+            </div>
+
+            <!-- Books Table -->
+            <div class="table-container">
+                <table id="books-table">
+                    <thead>
+                        <tr>
+                            <th>Cover</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Genre</th>
+                            <th>ISBN</th>
+                            <th>Copies</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="books-table-body">
+                        <!-- Books will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div id="books-pagination" class="pagination-container">
+                <!-- Pagination will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Borrowings Section -->
+        <section id="borrowings-section" class="content-section">
+            <div class="section-header">
+                <h1>Borrowing Management</h1>
+                <p>Track and manage book borrowings and returns</p>
+            </div>
+
+            <!-- Borrowings Tabs -->
+            <div class="tabs">
+                <div class="tab-buttons">
+                    <button class="tab-button active" data-tab="active">Active (0)</button>
+                    <button class="tab-button" data-tab="overdue">Overdue (0)</button>
+                    <button class="tab-button" data-tab="history">History (0)</button>
+                </div>
+
+                <div class="tab-content">
+                    <!-- Active Borrowings -->
+                    <div id="active-tab" class="tab-panel active">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Borrower</th>
+                                        <th>Borrow Date</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="active-borrowings-body">
+                                    <!-- Active borrowings will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Overdue Borrowings -->
+                    <div id="overdue-tab" class="tab-panel">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Borrower</th>
+                                        <th>Borrow Date</th>
+                                        <th>Due Date</th>
+                                        <th>Days Overdue</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overdue-borrowings-body">
+                                    <!-- Overdue borrowings will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Borrowing History -->
+                    <div id="history-tab" class="tab-panel">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Borrower</th>
+                                        <th>Borrow Date</th>
+                                        <th>Return Date</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-borrowings-body">
+                                    <!-- Borrowing history will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Members Section -->
+        <section id="members-section" class="content-section">
+            <div class="section-header">
+                <h1>Member Management</h1>
+                <p>View and manage library members</p>
+            </div>
+
+            <!-- Members Search -->
+            <div class="search-filters">
+                <div class="search-row">
+                    <div class="search-input">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="members-search" placeholder="Search members by name, email, or ID...">
+                    </div>
+                    <select id="members-role-filter">
+                        <option value="">All Roles</option>
+                        <option value="STUDENT">Students</option>
+                        <option value="LIBRARIAN">Librarians</option>
+                    </select>
+                    <select id="members-status-filter">
+                        <option value="">All Status</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="searchMembers()">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </button>
+                </div>
+            </div>
+
+            <!-- Members Table -->
+            <div class="table-container">
+                <table id="members-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Student/Employee ID</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Books Borrowed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="members-table-body">
+                        <!-- Members will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports-section" class="content-section">
+            <div class="section-header">
+                <h1>Reports & Analytics</h1>
+                <p>Generate reports and view library statistics</p>
+            </div>
+
+            <!-- Report Cards -->
+            <div class="reports-grid">
+                <div class="card report-card">
+                    <div class="card-header">
+                        <h3>Book Statistics</h3>
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="card-body">
+                        <p>Generate detailed reports about book collection and circulation.</p>
+                        <button class="btn btn-primary">Generate Report</button>
+                    </div>
+                </div>
+
+                <div class="card report-card">
+                    <div class="card-header">
+                        <h3>Member Activity</h3>
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="card-body">
+                        <p>Analyze member borrowing patterns and library usage.</p>
+                        <button class="btn btn-primary">Generate Report</button>
+                    </div>
+                </div>
+
+                <div class="card report-card">
+                    <div class="card-header">
+                        <h3>Overdue Analysis</h3>
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="card-body">
+                        <p>Track overdue books and member compliance rates.</p>
+                        <button class="btn btn-primary">Generate Report</button>
+                    </div>
+                </div>
+
+                <div class="card report-card">
+                    <div class="card-header">
+                        <h3>Financial Report</h3>
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="card-body">
+                        <p>Review fines, fees, and library financial information.</p>
+                        <button class="btn btn-primary">Generate Report</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Book Modal -->
+    <div id="add-book-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Book</h3>
+                <button class="modal-close" onclick="closeAddBookModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="add-book-form" class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="book-title">Title *</label>
+                        <input type="text" id="book-title" name="title" required>
+                        <span class="error-message" id="title-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-author">Author *</label>
+                        <input type="text" id="book-author" name="author" required>
+                        <span class="error-message" id="author-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="book-isbn">ISBN *</label>
+                        <input type="text" id="book-isbn" name="isbn" required>
+                        <span class="error-message" id="isbn-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-genre">Genre *</label>
+                        <input type="text" id="book-genre" name="genre" required>
+                        <span class="error-message" id="genre-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="book-year">Publication Year *</label>
+                        <input type="number" id="book-year" name="publicationYear" min="1000" max="2024" required>
+                        <span class="error-message" id="publicationYear-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-copies">Total Copies *</label>
+                        <input type="number" id="book-copies" name="totalCopies" min="1" max="1000" required>
+                        <span class="error-message" id="totalCopies-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="book-description">Description</label>
+                    <textarea id="book-description" name="description" rows="4"></textarea>
+                    <span class="error-message" id="description-error"></span>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeAddBookModal()">Cancel</button>
+                <button type="submit" form="add-book-form" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add Book
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div id="edit-book-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Book</h3>
+                <button class="modal-close" onclick="closeEditBookModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="edit-book-form" class="modal-body">
+                <input type="hidden" id="edit-book-id" name="id">
+                <!-- Same form fields as add book form -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-book-title">Title *</label>
+                        <input type="text" id="edit-book-title" name="title" required>
+                        <span class="error-message" id="edit-title-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-book-author">Author *</label>
+                        <input type="text" id="edit-book-author" name="author" required>
+                        <span class="error-message" id="edit-author-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-book-isbn">ISBN *</label>
+                        <input type="text" id="edit-book-isbn" name="isbn" required>
+                        <span class="error-message" id="edit-isbn-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-book-genre">Genre *</label>
+                        <input type="text" id="edit-book-genre" name="genre" required>
+                        <span class="error-message" id="edit-genre-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-book-year">Publication Year *</label>
+                        <input type="number" id="edit-book-year" name="publicationYear" min="1000" max="2024" required>
+                        <span class="error-message" id="edit-publicationYear-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-book-copies">Total Copies *</label>
+                        <input type="number" id="edit-book-copies" name="totalCopies" min="1" max="1000" required>
+                        <span class="error-message" id="edit-totalCopies-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-book-description">Description</label>
+                    <textarea id="edit-book-description" name="description" rows="4"></textarea>
+                    <span class="error-message" id="edit-description-error"></span>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeEditBookModal()">Cancel</button>
+                <button type="submit" form="edit-book-form" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="loading-spinner hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alert-container" class="alert-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/librarian-dashboard.js"></script>
+</body>
+</html>
